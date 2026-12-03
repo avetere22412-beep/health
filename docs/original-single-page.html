@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dungeon Crawl: The Health Floor</title>
+<style>
+:root{--bg:#efeaf5;--panel:#fff;--ink:#241a33;--mut:#5d5070;--acc:#a8650a;--hot:#c2262d;--ok:#13806e;--line:#cfc3e0;--btn:#241a33;--btnt:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1226;--panel:#271a36;--ink:#f1e9dc;--mut:#b5a6cc;--acc:#f2b134;--hot:#ff6b70;--ok:#3cc7b1;--line:#44335a;--btn:#f2b134;--btnt:#1b1226;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1226;--panel:#271a36;--ink:#f1e9dc;--mut:#b5a6cc;--acc:#f2b134;--hot:#ff6b70;--ok:#3cc7b1;--line:#44335a;--btn:#f2b134;--btnt:#1b1226;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif;font-weight:400;letter-spacing:.02em;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(2.6rem,9vw,5.5rem)}h2{font-size:clamp(1.8rem,5vw,2.8rem);color:var(--acc)}h3{font-size:1.4rem}
+main{max-width:1000px;margin:0 auto;padding:0 18px 60px}
+section{padding:42px 0;border-top:2px dashed var(--line)}
+p{max-width:70ch}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 18px;max-width:1000px;margin:0 auto;align-items:center}
+nav a{color:var(--ink);text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:3px;font-size:.9rem}
+nav a:hover,nav a:focus-visible{border-color:var(--acc);outline:none}
+.hero{padding:30px 0 44px}
+.sys{border:2px solid var(--acc);background:var(--panel);padding:14px 16px;max-width:560px;margin:0 0 22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;box-shadow:6px 6px 0 var(--hot)}
+.sys b{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c,var(--acc));padding:14px 16px;border-radius:2px}
+.card p{margin:.3em 0}.tag{font-size:.82rem;color:var(--mut)}
+.mods{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mods span{background:var(--bg);border:1px solid var(--line);padding:2px 8px;font-family:ui-monospace,Menlo,monospace;font-size:.82rem}
+.curse{color:var(--hot)}.perk{color:var(--ok)}
+button{font:inherit;background:var(--btn);color:var(--btnt);border:0;padding:9px 16px;border-radius:3px;cursor:pointer;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button.sm{padding:2px 10px}
+input,select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:7px;border-radius:3px;width:100%}
+label{font-size:.85rem;color:var(--mut);display:block}
+.tool{background:var(--panel);border:2px solid var(--line);padding:16px;border-radius:3px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}
+.out{margin-top:12px;min-height:3em;font-family:ui-monospace,Menlo,monospace;font-size:.95rem}
+.big{font-family:Impact,sans-serif;font-size:3rem;color:var(--acc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:var(--panel)}
+.ev{border:2px solid var(--hot);padding:14px;background:var(--bg)}
+ol,ul{padding-left:1.2em;max-width:70ch}li{margin:.3em 0}
+.score td{vertical-align:middle}.score button{margin:0 2px}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .25s}@keyframes pop{from{transform:scale(.96);opacity:.4}}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><a href="#nations">Nations</a><a href="#roles">Classes</a><a href="#rules">Rules</a><a href="#floors">Floors</a><a href="#tools">Table tools</a><a href="#teach">Teacher</a><button class="sm" id="theme" style="margin-left:auto" aria-label="Toggle theme">Light / Dark</button></nav>
+<main>
+<header class="hero">
+<div class="sys"><b>[SYSTEM NOTICE]</b> Welcome, crawlers. You have been enrolled in the Health Floor. Your nation has a budget, a population, and a bad attitude. Failure is not an option. It is, however, extremely likely. <b>Achievement unlocked: Syllabus.</b></div>
+<h1>Dungeon Crawl:<br>The Health Floor</h1>
+<p>A 12th-grade tabletop RPG about how nations pay for health care. Four systems, five floors, one d20. Seventeen students, four nations, and a tutorial boss named the Ministry AI. Every system has strengths. Every system has a curse. Nobody gets out clean.</p>
+<p class="tag">Grade 12 Health &amp; Global Policy · 90 minutes (or two 50-minute periods) · 17 players: three teams of 4, one team of 5</p>
+</header>
+
+<section id="nations">
+<h2>Pick your nation</h2>
+<p>Each team plays one health system. Stats are d20 modifiers. HD are Health Dollars (your budget). Population Health (PH) is your HP. Every nation starts at 20 PH.</p>
+<div class="grid">
+<div class="card" style="--c:#3b82f6"><h3>Britannia Prime</h3><div class="tag">Beveridge / single-payer · Team of 4 · real-world: UK, Spain, Cuba</div>
+<p>Government owns the hospitals and pays the bills through taxes. Free at point of use.</p>
+<div class="mods"><span>Access +3</span><span>Quality +1</span><span>Cost +2</span><span>Equity +3</span></div><p><b>Start:</b> 12 HD</p>
+<p class="perk"><b>Perk, Single Payer Leverage:</b> Once per floor, force a drug or equipment price down: your Cost roll gets +3.</p>
+<p class="curse"><b>Curse, The Queue:</b> If your budget is under 6 HD, all Quality checks are at disadvantage (roll twice, keep lower).</p></div>
+<div class="card" style="--c:#10b981"><h3>Bismarckia</h3><div class="tag">Social insurance · Team of 4 · real-world: Germany, Japan, France</div>
+<p>Employers and workers pay into nonprofit sickness funds. Private providers, tight regulation, universal coverage.</p>
+<div class="mods"><span>Access +2</span><span>Quality +3</span><span>Cost +1</span><span>Equity +2</span></div><p><b>Start:</b> 12 HD</p>
+<p class="perk"><b>Perk, Sickness Fund Shield:</b> Reroll one failed check per floor.</p>
+<p class="curse"><b>Curse, Payroll Dependency:</b> Recession and unemployment events cost you double HD.</p></div>
+<div class="card" style="--c:#f59e0b"><h3>Libertalia</h3><div class="tag">Market-driven / hybrid · Team of 4 · real-world: United States</div>
+<p>Private insurance for many, government programs for some, and a patchwork for the rest. Strong innovation, high prices.</p>
+<div class="mods"><span>Access +1</span><span>Quality +3</span><span>Cost -1</span><span>Equity -2</span></div><p><b>Start:</b> 14 HD</p>
+<p class="perk"><b>Perk, Innovation Engine:</b> Quality and pharma checks get +2. A critical success on one yields a Breakthrough (+3 PH).</p>
+<p class="curse"><b>Curse, Admin Bloat:</b> Pay 1 HD overhead at the start of every floor. Equity checks you fail also cost 1 HD in bills.</p></div>
+<div class="card" style="--c:#ef4444"><h3>Pocketland</h3><div class="tag">Out-of-pocket / LMIC · Team of 5 · real-world: rural India, Nigeria, Cambodia</div>
+<p>Most care is paid for in cash, on the spot. Public clinics are thin, informal providers are everywhere, and one illness can bankrupt a family.</p>
+<div class="mods"><span>Access -1</span><span>Quality 0</span><span>Cost +2</span><span>Equity -2</span></div><p><b>Start:</b> 6 HD, plus the 5th player’s Donor Liaison</p>
+<p class="perk"><b>Perk, Underdog XP:</b> Earn double XP, and once per floor call the NGO: roll a d4 and gain that many HD.</p>
+<p class="curse"><b>Curse, Catastrophic Spending:</b> Every failed check also costs 1 Equity-point of households: lose 1 extra PH.</p></div>
+</div>
+</section>
+
+<section id="roles">
+<h2>Choose your class</h2>
+<p>Every player takes a class. Each class has one job in the round. Pocketland’s fifth player takes the Wildcard.</p>
+<div class="grid">
+<div class="card"><h3>Minister (Paladin)</h3><p>Reads the event aloud, decides the policy, and has the final say. Once per floor, may break a tie.</p></div>
+<div class="card"><h3>Treasurer (Rogue)</h3><p>Tracks HD and decides how many to spend on a roll (max +3). Must justify every dollar.</p></div>
+<div class="card"><h3>Chief Physician (Cleric)</h3><p>Explains the clinical impact. Rolls the d20 for Quality and Access checks. Heals 1 PH once per floor.</p></div>
+<div class="card"><h3>Citizen Advocate (Bard)</h3><p>Speaks for the patients. Rolls for Equity checks. A strong 30-second speech earns +1 to the team’s roll.</p></div>
+<div class="card" style="--c:var(--hot)"><h3>Donor Liaison (Wildcard, Pocketland only)</h3><p>Plays the NGO and the community health worker. Triggers the d4 aid call and may lend 1 HD to another team per floor, if they negotiate.</p></div>
+</div>
+</section>
+
+<section id="rules">
+<h2>How to survive a round</h2>
+<ol>
+<li><b>Event.</b> The Game Master (teacher) draws an event card. It names a stat and a DC (difficulty).</li>
+<li><b>Huddle (2 min).</b> Each team debates its policy response and states it in one sentence tied to its system. “We tax-fund a vaccine campaign” beats “we try our best.”</li>
+<li><b>Roll.</b> The right class rolls d20 + stat modifier + HD spent (max +3) + any perk.</li>
+<li><b>Resolve.</b> Meet or beat the DC and the card’s win effect happens. Miss it and the lose effect lands. Natural 20: critical success, +2 PH. Natural 1: <b>Mimic!</b> lose 2 PH and 1 HD.</li>
+<li><b>Quest XP.</b> Each team answers one policy question (below). A correct, system-specific answer earns 1 XP.</li>
+</ol>
+<h3>Comparison cheat sheet</h3>
+<div class="scroll"><table>
+<tr><th></th><th>Beveridge</th><th>Bismarck</th><th>Market / hybrid</th><th>Out-of-pocket</th></tr>
+<tr><th>Who pays</th><td>Taxes</td><td>Payroll contributions to funds</td><td>Premiums, taxes, and cash</td><td>The patient, in cash</td></tr>
+<tr><th>Who provides</th><td>Mostly public</td><td>Mostly private</td><td>Mostly private</td><td>Mixed, often informal</td></tr>
+<tr><th>Strength</th><td>Equity and cost control</td><td>Choice and quality</td><td>Innovation</td><td>Low overhead, community care</td></tr>
+<tr><th>Weakness</th><td>Waits and tax burden</td><td>Rising payroll costs</td><td>Gaps and high prices</td><td>Impoverishing and unequal</td></tr>
+</table></div>
+<h3>Winning</h3>
+<p>Final score = remaining PH + (HD ÷ 2, rounded down) + XP + Equity bonus (+3 for the nation with the highest average Equity roll). The highest score wins <b>Floor Clear</b>, but the debrief asks every team: whose citizens were better off, and who paid for it?</p>
+</section>
+
+<section id="floors">
+<h2>The five floors</h2>
+<div class="grid">
+<div class="card"><h3>Floor 1: Outbreak</h3><p>A new flu spreads. Tests Access and Cost. Tutorial boss: <i>The Sniffles</i>.</p></div>
+<div class="card"><h3>Floor 2: Grey Tsunami</h3><p>The population ages. Tests Cost Control and Quality. Boss: <i>Long-Term Care</i>.</p></div>
+<div class="card"><h3>Floor 3: Recession</h3><p>Tax and payroll revenues collapse. Tests whose funding model bends versus breaks. Boss: <i>The Deficit</i>.</p></div>
+<div class="card"><h3>Floor 4: Pharma Boss</h3><p>A miracle drug costs $2 million a dose. Tests Cost and Equity. Boss: <i>Patent Hydra</i>.</p></div>
+<div class="card" style="--c:var(--hot)"><h3>Floor 5: Border Plague</h3><p>A pandemic crosses all borders. Every team rolls and may trade HD. The class that cooperates survives. Final boss: <i>Patient Zero</i>.</p></div>
+</div>
+<h3>Quest questions (one per floor)</h3>
+<ol><li>Who pays when a patient walks into a clinic in your system?</li><li>Name one cost your system controls well and one it does not.</li><li>What happens to a worker who loses their job in your nation?</li><li>Who decides drug prices, and how?</li><li>Which other nation’s system would have helped you most, and why?</li></ol>
+</section>
+
+<section id="tools">
+<h2>Table tools</h2>
+<p>Use these on a projector or a student laptop. The scoreboard saves in this browser.</p>
+<div class="grid">
+<div class="tool"><h3>Dice roller</h3>
+<div class="row"><div><label for="mod">Stat modifier</label><input id="mod" type="number" value="2"></div><div><label for="hd">HD spent (0 to 3)</label><input id="hd" type="number" min="0" max="3" value="0"></div><div><label for="dc">DC</label><input id="dc" type="number" value="12"></div></div>
+<button id="roll">Roll d20</button>
+<div class="out" id="rollout" aria-live="polite">Set your numbers and roll.</div></div>
+<div class="tool"><h3>Event deck</h3>
+<button id="draw">Draw event card</button>
+<div class="out" id="evout" aria-live="polite">Draw to reveal the next event.</div></div>
+</div>
+<h3 style="margin-top:28px">Scoreboard</h3>
+<div class="scroll"><table class="score" id="score"></table></div>
+<p><button id="reset">Reset scoreboard</button></p>
+</section>
+
+<section id="teach">
+<h2>Game Master notes</h2>
+<ul>
+<li><b>Teams:</b> 17 students split into Britannia Prime (4), Bismarckia (4), Libertalia (4), and Pocketland (5). Assign nations by lottery so no one feels the LMIC team was a punishment; its double XP and aid dice keep it competitive.</li>
+<li><b>Pacing for 90 minutes:</b> 10 minutes to set up and pick classes, five 12-minute floors, 15 minutes for the debrief. For two 50-minute periods, play floors 1 to 3 on day one and 4 and 5 plus the debrief on day two.</li>
+<li><b>Prep:</b> One d20 per team, paper tracker (or this page), and printed cheat sheet. Project the event deck.</li>
+<li><b>Voice:</b> Play the Ministry AI like a smug game-show host. Narrate failures with relish and successes with suspicion.</li>
+<li><b>Assessment:</b> Grade the one-sentence policy responses and the debrief essay, not the dice. A 1-to-4 rubric works: accuracy of system features, use of evidence, recognition of trade-offs, and collaboration.</li>
+</ul>
+<h3>Debrief prompts</h3>
+<ol><li>Which nation’s citizens were healthiest, and what did it cost them?</li><li>Did luck or system design decide the outcome? Point to a floor.</li><li>Why can a poor country not simply copy the UK or Germany?</li><li>Which trade-off would you accept: waits, taxes, or bills?</li></ol>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const N=[["Britannia Prime",20,12],["Bismarckia",20,12],["Libertalia",20,14],["Pocketland",20,6]];
+const EV=[
+{t:"Flu Season From Hell",s:"Access",dc:11,x:"Clinics overflow with sick students.",w:"Care reaches everyone. +2 PH.",l:"Waiting rooms fill. -3 PH."},
+{t:"The Grey Tsunami",s:"Cost",dc:13,x:"Retirees outnumber workers three to one.",w:"Long-term care funded. +1 PH, +1 HD.",l:"Costs balloon. -2 HD, -2 PH."},
+{t:"Recession Rumble",s:"Cost",dc:12,x:"Unemployment spikes and revenue drops.",w:"You hold the line. No loss.",l:"Lose 3 HD (Bismarckia loses 6)."},
+{t:"Patent Hydra",s:"Cost",dc:14,x:"A cure exists, priced at a king’s ransom.",w:"Negotiate a deal. +4 PH.",l:"Only the wealthy get it. -3 PH, -1 Equity."},
+{t:"Rural Desert",s:"Access",dc:12,x:"No doctor within 100 miles of a farming region.",w:"Mobile clinics deployed. +2 PH.",l:"Preventable deaths. -3 PH."},
+{t:"Medical Bankruptcy Mimic",s:"Equity",dc:13,x:"A family loses its home to a surgery bill.",w:"Safety net holds. +1 PH.",l:"Catastrophic bills. -2 PH, -1 HD."},
+{t:"Doctor Exodus",s:"Quality",dc:12,x:"Physicians leave for better pay abroad.",w:"Retention bonus works. +1 HD.",l:"Care quality slides. -3 PH."},
+{t:"Breakthrough Lab",s:"Quality",dc:13,x:"A startup announces a new gene therapy.",w:"Adopt it. +3 PH.",l:"It fizzles. -1 HD."},
+{t:"Vaccination Quest",s:"Access",dc:11,x:"Anti-vaccine rumors spread online.",w:"Campaign succeeds. +2 PH.",l:"Outbreak. -2 PH."},
+{t:"Hospital Fire Sale",s:"Equity",dc:12,x:"Private equity wants to buy your local hospital.",w:"You regulate it. +1 PH, +1 HD.",l:"Prices jump. -2 PH."}];
+let deck=[];
+$("#roll").onclick=()=>{const r=Math.ceil(Math.random()*20),m=+$("#mod").value||0,h=Math.max(0,Math.min(3,+$("#hd").value||0)),dc=+$("#dc").value||0,t=r+m+h;
+let n=r==20?"NATURAL 20! Critical success, +2 PH.":r==1?"NATURAL 1! Mimic: -2 PH, -1 HD.":t>=dc?"Success.":"Failure.";
+$("#rollout").innerHTML=`<div class="big pop">${r}</div>${r} + ${m} mod + ${h} HD = <b>${t}</b> vs DC ${dc}<br>${n}`};
+$("#draw").onclick=()=>{if(!deck.length)deck=EV.map(e=>e).sort(()=>Math.random()-.5);const e=deck.pop();
+$("#evout").innerHTML=`<div class="ev pop"><h3>${e.t}</h3>${e.x}<br><b>Check:</b> ${e.s}, DC ${e.dc}<br><span class="perk">Win: ${e.w}</span><br><span class="curse">Lose: ${e.l}</span></div>`};
+let S;try{S=JSON.parse(localStorage.getItem("hf-score"))}catch(e){}
+if(!Array.isArray(S)||S.length!=4)S=N.map(n=>({ph:n[1],hd:n[2],xp:0}));
+function save(){try{localStorage.setItem("hf-score",JSON.stringify(S))}catch(e){}}
+function draw(){let h="<tr><th>Nation</th><th>PH</th><th>HD</th><th>XP</th></tr>";
+S.forEach((s,i)=>{h+=`<tr><td><b>${N[i][0]}</b></td>`+["ph","hd","xp"].map(k=>`<td><button class="sm" data-i="${i}" data-k="${k}" data-d="-1" aria-label="Decrease ${k} for ${N[i][0]}">-</button> <b>${s[k]}</b> <button class="sm" data-i="${i}" data-k="${k}" data-d="1" aria-label="Increase ${k} for ${N[i][0]}">+</button></td>`).join("")+"</tr>"});
+$("#score").innerHTML=h}
+$("#score").onclick=e=>{const b=e.target.closest("button");if(!b)return;const s=S[b.dataset.i];s[b.dataset.k]=Math.max(0,s[b.dataset.k]+ +b.dataset.d);save();draw()};
+$("#reset").onclick=()=>{S=N.map(n=>({ph:n[1],hd:n[2],xp:0}));save();draw()};
+draw();
+$("#theme").onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme=="dark";r.dataset.theme=d?"light":"dark"};
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# Render Blueprint: one web service + one Postgres database for saved games.
+services:
+  - type: web
+    name: health-floor
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: health-floor-db
+          property: connectionString
+
+databases:
+  - name: health-floor-db
+    plan: free
+    region: oregon
+    databaseName: health_floor

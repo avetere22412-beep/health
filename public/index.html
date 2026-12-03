@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dungeon Crawl: The Health Floor</title>
+<meta name="description" content="A multiplayer d20 tabletop RPG about how nations pay for health care. Four systems, four campaigns, one smug Ministry AI.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 93,28 93,72 50,96 7,72 7,28' fill='%23f2b134'/%3E%3Ctext x='50' y='64' font-size='38' text-anchor='middle' font-family='Impact' fill='%231b1226'%3E20%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav class="top" aria-label="Main">
+  <a href="/" class="brand" data-ui="home">Health Floor</a>
+  <button class="ghost sm" data-ui="handbook">Handbook</button>
+  <span id="conn" class="conn" role="status" aria-live="polite"></span>
+  <button class="ghost sm" id="theme" data-ui="theme" aria-label="Toggle light or dark theme">Light / Dark</button>
+</nav>
+<main id="app" tabindex="-1"><p class="loading">Rolling initiative…</p></main>
+<div id="toast" class="toast" aria-live="polite" hidden></div>
+<div id="err" class="err" role="alert" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
