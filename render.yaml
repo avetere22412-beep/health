@@ -1,4 +1,4 @@
-# Render Blueprint: one web service + one Postgres database for saved games.
+# Render Blueprint ("health blueprint"): one web service + one Postgres database for saved games.
 services:
   - type: web
     name: health-floor
@@ -18,7 +18,12 @@ services:
           property: connectionString
 
 databases:
+  # Matches the database already created in the workspace, so the Blueprint adopts it
+  # (databaseName, user and version cannot change after creation).
   - name: health-floor-db
     plan: free
     region: oregon
-    databaseName: health_floor
+    postgresMajorVersion: "17"
+    databaseName: health_floor_db
+    user: health_floor_db_user
+    ipAllowList: []
